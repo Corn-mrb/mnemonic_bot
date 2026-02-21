@@ -35,6 +35,18 @@ async def on_ready():
     print('─' * 40)
 
 
+def format_result(item):
+    """검색 결과를 바이너리 동그라미 포함하여 포맷"""
+    num = item['number']  # 1~2048
+    binary = format(num, '012b')  # 12비트 바이너리
+    circles = ' '.join('🟠' if b == '1' else '⚪' for b in binary)
+    
+    return (
+        f"```\n{num}\n{item['english']}\n{item['korean']}\n```"
+        f"{circles}"
+    )
+
+
 @bot.command(name='니모닉', aliases=['ㄴㅁㄴ', 'mnemonic', 'mn'])
 async def mnemonic_search(ctx, *, query: str):
     """
@@ -52,7 +64,7 @@ async def mnemonic_search(ctx, *, query: str):
         num = int(query)
         if 1 <= num <= 2048:
             result = MNEMONIC_DATA[num - 1]
-            await ctx.send(f"```\n{result['number']}\n{result['english']}\n{result['korean']}\n```")
+            await ctx.send(format_result(result))
         else:
             await ctx.send("❌ 1~2048 범위의 숫자를 입력하세요.")
         return
@@ -60,7 +72,7 @@ async def mnemonic_search(ctx, *, query: str):
     # 영어/한글 검색 (정확히 일치)
     for item in MNEMONIC_DATA:
         if item['english'] == query.lower() or item['korean'] == query:
-            await ctx.send(f"```\n{item['number']}\n{item['english']}\n{item['korean']}\n```")
+            await ctx.send(format_result(item))
             return
     
     await ctx.send("❌ 검색 결과가 없습니다. 정확한 단어를 입력하세요.")
